@@ -1,0 +1,117 @@
+﻿/* ==========================================
+   DESIGN TOKENS (variables.css)
+   ==========================================
+   This file is the "control panel" of the design.
+   It stores reusable values (colors, fonts, spacing, etc.) in one place.
+   If you want to change a color or font later, change it here and it updates everywhere.
+
+   How to use a variable in CSS:
+     color: var(--color-aubergine);
+*/
+
+:root {
+  /* ------------------------------------------
+     COLOR PALETTE (The Modern Atelier)
+     ------------------------------------------ */
+  --color-aubergine: #38243D;  /* deep, warm dark purple-brown: headings, text, dark sections */
+  --color-copper:    #B96F4B;  /* oxidised copper: signature accent (lines, links, small details) */
+  --color-chalk:     #F0E9E1;  /* warm off-white: main background */
+  --color-dusty:     #8999A1;  /* dusty blue: secondary accent (used sparingly) */
+  --color-sand:      #CDBB9B;  /* antique sand: secondary accent (used sparingly) */
+
+  /* Useful variations (derived from the palette for UI needs like borders/shadows) */
+  --color-chalk-soft: #F7F3EE; /* slightly lighter chalk for subtle surfaces */
+  --color-ink:        #2B1D2E; /* slightly darker aubergine for body text on light bg (better contrast) */
+  --color-ink-muted:  #5A4E5D; /* softer text for secondary paragraphs */
+  --color-line:       rgba(56, 36, 61, 0.16);   /* subtle divider on light backgrounds */
+  --color-line-strong: rgba(56, 36, 61, 0.35);  /* stronger divider when needed */
+  --color-line-light: rgba(240, 233, 225, 0.22);/* divider on dark (aubergine) sections */
+  --color-copper-soft: rgba(185, 111, 75, 0.12); /* gentle copper tint for highlights */
+
+  /* ------------------------------------------
+     TYPOGRAPHY
+     ------------------------------------------ */
+  --font-serif: 'Cormorant Garamond', 'Garamond', 'Georgia', serif; /* editorial headings */
+  --font-sans:  'Plus Jakarta Sans', 'Inter', 'Manrope', 'Segoe UI', sans-serif; /* body/UI */
+  --font-display: 'Syne', 'Inter', 'Segoe UI', sans-serif; /* welcome hero name */
+  --font-jakarta: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif; /* card labels + pills */
+  --font-mono:  'Plus Jakarta Sans', 'Inter', sans-serif; /* legacy alias: no monospace */
+
+  /* Font sizes (fluid with clamp: min, preferred, max)
+     This makes text scale smoothly between mobile and desktop. */
+  --text-xs:   0.78rem;                        /* tiny labels */
+  --text-sm:   0.92rem;                        /* small text/meta */
+  --text-base: 1rem;                           /* body text */
+  --text-md:   1.125rem;                       /* slightly larger body */
+  --text-lg:   clamp(1.2rem, 1.6vw, 1.5rem);   /* lead paragraphs */
+  --text-xl:   clamp(1.6rem, 3vw, 2.4rem);     /* section sub-headings */
+  --text-2xl:  clamp(2rem, 4.5vw, 3.4rem);     /* section headings */
+  --text-hero: clamp(3.4rem, 9vw, 7.6rem);    /* hero name */
+  --text-display: clamp(2.4rem, 5.5vw, 4.8rem);/* welcome/large display */
+
+  /* Line heights (space between lines) */
+  --leading-tight: 0.95;
+  --leading-snug:  1.15;
+  --leading-normal: 1.7;
+  --leading-loose: 1.85;
+
+  /* Letter spacing */
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.08em;
+  --tracking-wider: 0.14em;
+
+  /* ------------------------------------------
+     SPACING SCALE
+     ------------------------------------------
+     A consistent spacing scale keeps the layout feeling calm and intentional.
+  */
+  --space-2xs: 0.25rem;  /* 4px */
+  --space-xs:  0.5rem;   /* 8px */
+  --space-sm:  0.75rem;  /* 12px */
+  --space-md:  1rem;     /* 16px */
+  --space-lg:  1.5rem;   /* 24px */
+  --space-xl:  2rem;     /* 32px */
+  --space-2xl: 3rem;     /* 48px */
+  --space-3xl: 4.5rem;   /* 72px */
+  --space-4xl: 6rem;     /* 96px */
+  --space-5xl: 8rem;     /* 128px */
+
+  /* Section vertical spacing */
+  --section-pad-y: clamp(4.5rem, 8vw, 7.5rem);
+
+  /* ------------------------------------------
+     LAYOUT
+     ------------------------------------------ */
+  --container-max: 1200px;   /* max width for content */
+  --container-narrow: 780px; /* for narrower text blocks */
+  --gutter: clamp(1.25rem, 4vw, 3.5rem); /* side padding that adapts to screen size */
+
+  /* ------------------------------------------
+     BORDERS, RADII, SHADOWS
+     ------------------------------------------ */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 999px;
+
+  --border-thin: 1px solid var(--color-line);
+  --border-strong: 1px solid var(--color-line-strong);
+  --border-light: 1px solid var(--color-line-light);
+
+  --shadow-soft: 0 8px 24px rgba(56, 36, 61, 0.06);
+  --shadow-lift: 0 12px 32px rgba(56, 36, 61, 0.10);
+
+  /* ------------------------------------------
+     TRANSITIONS (motion timing)
+     ------------------------------------------ */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);     /* smooth, natural deceleration */
+  --ease-smooth: cubic-bezier(0.45, 0, 0.15, 1);  /* gentle in-out */
+  --transition-fast: 180ms var(--ease-smooth);
+  --transition-base: 320ms var(--ease-smooth);
+  --transition-slow: 700ms var(--ease-out);
+
+  /* ------------------------------------------
+     LAYOUT CONSTANTS
+     ------------------------------------------ */
+  --header-height: 84px;
+}

@@ -1,0 +1,911 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    Navya Pothams — Personal Portfolio
+    Concept: "A World of My Own — Still Becoming"
+    Stack: HTML5, CSS3, vanilla JS (no frameworks)
+    Structure: single-page portfolio with 5 primary sections:
+      Welcome (#home), About (#about), Learning (#learning), Projects (#projects), Connect (#connect)
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Navya Pothams — Computer Science Engineering student. A World of My Own, Still Becoming. A personal portfolio exploring technology, programming, and creative curiosity.">
+  <title>Navya Pothams | CS Student Portfolio</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+
+  <!-- No-JS fallback: keep the scroll-reveal content visible. -->
+  <noscript>
+    <style>
+      .reveal { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
+
+  <!-- Local fonts (self-hosted for reliability/offline use). -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Loading curtain: a 2 second counter, then the ENTER button. -->
+  <div class="curtain" id="curtain">
+    <span class="curtain__stamp">Vol. 02 &bull; 2026</span>
+    <span class="curtain__dust" aria-hidden="true"></span>
+    <svg class="curtain__sticker curtain__sticker--a" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 0C12.9 8.4 15.6 11.1 24 12 15.6 12.9 12.9 15.6 12 24 11.1 15.6 8.4 12.9 0 12 8.4 11.1 11.1 8.4 12 0Z"/></svg>
+    <svg class="curtain__sticker curtain__sticker--b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 4c-8 0-14 4.5-14 11a5 5 0 0 0 5 5c6.5 0 9-6 9-16z"/></svg>
+    <div class="curtain__seal" aria-hidden="true">
+      <svg viewBox="0 0 120 120" focusable="false">
+        <defs>
+          <path id="curtainSealPath" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/>
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-opacity="0.3"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="1.5 5"/>
+        <text font-size="7.4" letter-spacing="2.4">
+          <textPath href="#curtainSealPath" startOffset="0">NAVYA POTHAMS &bull; PORTFOLIO &bull; STILL BECOMING &bull; </textPath>
+        </text>
+        <path d="M60 48C60.7 55 63 57.3 70 58c-7 .7-9.3 3-10 10-.7-7-3-9.3-10-10 7-.7 9.3-3 10-10z" fill="currentColor" opacity=".7"/>
+      </svg>
+    </div>
+
+    <div class="curtain__inner">
+      <p class="curtain__monogram" aria-hidden="true">NP<span class="curtain__monogram-dot">.</span></p>
+      <div class="curtain__progress">
+        <p class="curtain__counter" id="curtain-counter" aria-hidden="true">00%</p>
+        <div class="curtain__bar" aria-hidden="true">
+          <span class="curtain__bar-fill" id="curtain-bar"></span>
+        </div>
+      </div>
+      <button class="curtain__enter" id="curtain-enter" type="button" aria-hidden="true" tabindex="-1">
+        <span class="curtain__enter-label">Enter</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Reading progress (tracks the active page) -->
+  <div class="reading-progress" aria-hidden="true">
+    <span class="reading-progress__fill" id="reading-progress-fill"></span>
+  </div>
+
+  <!-- Iris ink chapter curtain used by the view transition -->
+  <div class="chapter-curtain" id="chapter-curtain" aria-hidden="true">
+    <div class="chapter-curtain__inner">
+      <p class="chapter-curtain__label" id="chapter-label">Chapter 01</p>
+      <p class="chapter-curtain__title" id="chapter-title">Welcome</p>
+    </div>
+  </div>
+
+  <!-- Accessibility: keyboard users can skip directly to the main content. -->
+  <a class="skip-link" href="#home">Skip to content</a>
+
+  <!-- =========================================
+       SITE HEADER / NAVIGATION
+       =========================================
+       Primary navigation: About, Learning, Projects, Connect.
+       Welcome stays the landing page (#home) without its own nav link.
+  -->
+  <header class="site-header" id="site-header">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="nav__brand" href="#home" aria-label="Navya Pothams — go to the top of the page">
+        <span class="nav__brand-name">Navya Pothams</span>
+      </a>
+
+      <div class="nav__right">
+        <div class="nav__menu" id="nav-menu">
+          <ul class="nav__list">
+            <li class="nav__item"><a class="nav__link" href="#about">About</a></li>
+            <li class="nav__item"><a class="nav__link" href="#learning">Learning</a></li>
+            <li class="nav__item"><a class="nav__link" href="#projects">Projects</a></li>
+            <li class="nav__item"><a class="nav__link nav__link--contact" href="#connect">Connect</a></li>
+          </ul>
+          <button class="nav__replay" id="replay-intro" type="button" aria-label="Replay the introduction">
+            <span class="nav__replay-icon" aria-hidden="true">&#8635;</span>
+            <span class="nav__replay-text">Replay</span>
+          </button>
+        </div>
+
+        <!-- Mood switcher: available on every page, saved in localStorage. -->
+        <div class="theme-switch" role="group" aria-label="Colour theme">
+          <button class="theme-switch__btn is-active" type="button" data-set-theme="day" aria-pressed="true" aria-label="Day Paper" title="Day Paper">&#9728;&#65039;</button>
+          <button class="theme-switch__btn" type="button" data-set-theme="midnight" aria-pressed="false" aria-label="Midnight Journal" title="Midnight Journal">&#127769;</button>
+          <button class="theme-switch__btn" type="button" data-set-theme="pressed" aria-pressed="false" aria-label="Pressed Flower" title="Pressed Flower">&#127807;</button>
+        </div>
+
+        <button class="nav__toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+          <span class="nav__toggle-line"></span>
+          <span class="nav__toggle-line"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Soft corner glows, tinted per theme -->
+  <div class="page-blobs" aria-hidden="true">
+    <span class="page-blob page-blob--1"></span>
+    <span class="page-blob page-blob--2"></span>
+  </div>
+
+  <main id="main-content" class="app">
+    <div id="smooth-h-viewport">
+    <div id="smooth-h-track" role="region" aria-label="Portfolio chapters">
+    <section class="view view--welcome is-active hero section" id="welcome" data-view="home" tabindex="-1" aria-labelledby="hero-heading">
+      <span id="home" class="sr-only" aria-hidden="true"></span>
+    <!-- =========================================
+         1. WELCOME (Pinterest scrapbook desk)
+         ========================================= -->
+      <span class="hero__sunlight" aria-hidden="true"></span>
+      <span class="hero-center-blush" aria-hidden="true"></span>
+      <canvas class="hero__canvas" id="hero-canvas" aria-hidden="true"></canvas>
+
+      <!-- Parallax desk props -->
+      <div class="hero__props" aria-hidden="true">
+        <div class="hero__prop-col hero__prop-col--left">
+          <span class="prop prop--note" style="--d: 0.7">
+            <svg class="prop__clip" viewBox="0 0 24 40" focusable="false"><path d="M16 9v20a6 6 0 0 1-12 0V8a4 4 0 0 1 8 0v19a2 2 0 0 1-4 0V10" fill="none" stroke="#9A8E92" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span class="prop__note">curiosity &rarr; code
+              <svg class="prop__spark" viewBox="0 0 24 24" focusable="false"><path fill="#E8A838" d="M12 0C12.9 8.4 15.6 11.1 24 12 15.6 12.9 12.9 15.6 12 24 11.1 15.6 8.4 12.9 0 12 8.4 11.1 11.1 8.4 12 0Z"/></svg>
+            </span>
+          </span>
+          <span class="prop prop--camera" style="--d: 0.8">
+            <svg viewBox="0 0 80 64" focusable="false"><rect x="6" y="14" width="68" height="44" rx="6" fill="#DCE6D5" stroke="#4F6D4A" stroke-width="1.2"/><rect x="10" y="8" width="26" height="10" rx="3" fill="#E7EFDF" stroke="#4F6D4A" stroke-width="1.2"/><circle cx="40" cy="36" r="14" fill="#F8FBF5" stroke="#4F6D4A" stroke-width="1.2"/><circle cx="40" cy="36" r="8" fill="#2D3D31" opacity=".7"/><circle cx="37" cy="33" r="2.5" fill="#F8FBF5" opacity=".8"/><rect x="58" y="20" width="10" height="6" rx="2" fill="#E8A838"/><rect x="14" y="44" width="16" height="4" rx="2" fill="#F2A8C9" opacity=".7"/></svg>
+          </span>
+          <span class="prop prop--blossom" style="--d: 0.5">
+            <svg viewBox="0 0 50 50" focusable="false"><g fill="#F9DCE7"><ellipse cx="25" cy="12" rx="7" ry="9"/><ellipse cx="25" cy="38" rx="7" ry="9"/><ellipse cx="12" cy="20" rx="9" ry="7" transform="rotate(-30 12 20)"/><ellipse cx="38" cy="20" rx="9" ry="7" transform="rotate(30 38 20)"/><ellipse cx="12" cy="32" rx="9" ry="7" transform="rotate(30 12 32)"/><ellipse cx="38" cy="32" rx="9" ry="7" transform="rotate(-30 38 32)"/></g><circle cx="25" cy="25" r="4" fill="#E8A838"/></svg>
+          </span>
+          <span class="prop prop--radio" style="--d: 0.6">
+            <svg viewBox="0 0 80 60" focusable="false"><rect x="8" y="16" width="64" height="38" rx="6" fill="#F9E0A2" stroke="#B9872E" stroke-width="1.2"/><circle cx="30" cy="35" r="12" fill="#FFFDF8" stroke="#B9872E" stroke-width="1.2"/><circle cx="30" cy="35" r="4" fill="#B9872E" opacity=".5"/><g fill="#B9872E" opacity=".45"><rect x="50" y="24" width="14" height="2" rx="1"/><rect x="50" y="30" width="14" height="2" rx="1"/><rect x="50" y="36" width="14" height="2" rx="1"/><rect x="50" y="42" width="14" height="2" rx="1"/></g><circle cx="60" cy="20" r="3" fill="#B9872E"/><path d="M66 16 74 4" stroke="#B9872E" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </span>
+          <span class="prop prop--heart" style="--d: 0.75">
+            <svg viewBox="0 0 40 40" focusable="false"><defs><pattern id="gingham" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#F6DCE6"/><rect width="4" height="8" fill="#F2A8C9" opacity=".55"/><rect width="8" height="4" fill="#F2A8C9" opacity=".55"/></pattern></defs><path d="M20 34C10 26 4 21 4 14.5A8.5 8.5 0 0 1 20 10a8.5 8.5 0 0 1 16 4.5C36 21 30 26 20 34z" fill="url(#gingham)"/></svg>
+          </span>
+        </div>
+        <div class="hero__prop-col hero__prop-col--right">
+          <span class="prop prop--stamp" style="--d: 0.55">
+            <svg viewBox="0 0 64 78" focusable="false"><rect x="1" y="1" width="62" height="76" rx="4" fill="#FFFDF8" stroke="#C9A9B8" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="7" y="8" width="50" height="42" rx="2" fill="#F3E7DC" stroke="#D8B9C6"/><path d="M12 42c7-12 16-16 24-18 6-1.4 12-1 18 2" stroke="#7A1E52" stroke-width="1.1" fill="none" opacity=".45"/><text x="32" y="62" text-anchor="middle" font-size="9" font-family="Plus Jakarta Sans, sans-serif" fill="#7A1E52" letter-spacing="1">BLR</text><text x="32" y="71" text-anchor="middle" font-size="6" font-family="Plus Jakarta Sans, sans-serif" fill="#5C4F55">2026</text></svg>
+          </span>
+          <span class="prop prop--butterfly" style="--d: 1">
+            <svg viewBox="0 0 60 50" focusable="false"><g fill="#F2A8C9" opacity=".7"><path d="M30 26C20 10 8 6 6 14c-2 8 8 14 18 14z"/><path d="M30 26C40 10 52 6 54 14c2 8-8 14-18 14z"/><path d="M30 28C22 40 12 42 11 36c-1-6 8-9 15-8z" opacity=".55"/><path d="M30 28c8 12 18 14 19 8 1-6-8-9-15-8z" opacity=".55"/></g><path d="M30 20v16M28 18l-4-6M32 18l4-6" stroke="#7A1E52" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          </span>
+          <span class="prop prop--latte" style="--d: 0.9">
+            <svg viewBox="0 0 70 70" focusable="false"><ellipse cx="35" cy="58" rx="26" ry="8" fill="#C8A47E" opacity=".7"/><ellipse cx="35" cy="56" rx="21" ry="6" fill="#E4CDAD"/><path d="M24 18h20l-2 34a5 5 0 0 1-5 4h-6a5 5 0 0 1-5-4z" fill="#F7EFE3" stroke="#C9B49B" stroke-width="1"/><path d="M25 30h18" stroke="#C9B49B"/><rect x="30" y="9" width="14" height="10" rx="3" fill="#F3E4CE" stroke="#C9B49B"/><path d="M38 9 46 1" stroke="#D97A54" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </span>
+          <span class="prop prop--leaf" style="--d: 0.45">
+            <svg viewBox="0 0 50 60" focusable="false"><path d="M25 5C12 15 8 35 22 52c14-17 10-37-1-47z" fill="#DCE6D5" stroke="#4F6D4A" stroke-width="1.2"/><path d="M24 12c-2 12-2 24 0 36M24 20l-7 5M24 30l7 5M24 40l-6 4" stroke="#4F6D4A" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>
+          </span>
+          <span class="prop prop--bow" style="--d: 0.85">
+            <svg viewBox="0 0 70 50" focusable="false"><g fill="#F6DCE6" stroke="#E8A9C4" stroke-width="1"><path d="M35 25C22 10 8 12 10 22c1 8 14 10 25 3z"/><path d="M35 25c13-15 27-13 25-3-1 8-14 10-25 3z"/><path d="M33 27c-8 6-12 14-7 16 4 2 8-6 9-14z"/><path d="M37 27c8 6 12 14 7 16-4 2-8-6-9-14z"/></g><circle cx="35" cy="26" r="5" fill="#F2A8C9"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="hero__inner hero-postcard-scene">
+        <!-- Flippable postcard -->
+        <div class="hero__postcard" id="postcard">
+          <span class="hero__tape hero__tape--left" aria-hidden="true"></span>
+          <span class="hero__tape hero__tape--right" aria-hidden="true"></span>
+
+          <div class="hero__postcard-inner">
+            <div class="hero__face hero__face--front">
+              <p class="hero__pill"><span aria-hidden="true"></span>01 / Welcome</p>
+              <h1 class="hero__title" id="hero-heading">
+                <span class="hero__title-line">Navya Pothams<span class="hero__title-dot">.</span></span>
+              </h1>
+              <p class="hero__tagline">Turning textbook logic into working systems.</p>
+              <button class="hero__scribble" type="button" data-flip aria-pressed="false">
+                psst. check the back <span aria-hidden="true">&#8635;</span>
+              </button>
+            </div>
+
+            <div class="hero__face hero__face--back">
+              <p class="hero__toc-label">Quick table of contents</p>
+              <div class="hero__toc">
+                <a class="hero__toc-link" href="#about"><span>02 /</span> About Me</a>
+                <a class="hero__toc-link" href="#learning"><span>03 /</span> Learning</a>
+                <a class="hero__toc-link" href="#projects"><span>04 /</span> Projects</a>
+              </div>
+              <span class="hero__scribble hero__scribble--back" aria-hidden="true">flip me back &#8635;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__bottom">
+        <a class="hero__scroll-pill" href="#about">
+          <svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true" focusable="false"><rect x="3" y="1.5" width="14" height="21" rx="7"/><path d="M10 6v4" stroke-linecap="round"/></svg>
+          <span>Scroll</span>
+        </a>
+      </div>
+
+      <div class="hero__meta">
+        <div class="hero__meta-item">
+          <span class="hero__meta-label">Focus</span>
+          <span class="hero__meta-arrow" aria-hidden="true">&rarr;</span>
+          <span class="hero__meta-value">AI &amp; Data Science</span>
+        </div>
+        <div class="hero__meta-item">
+          <span class="hero__meta-label">Approach</span>
+          <span class="hero__meta-arrow" aria-hidden="true">&rarr;</span>
+          <span class="hero__meta-value">Learn &middot; Build &middot; Iterate</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="view about section section--light" id="about" data-view="about" tabindex="-1" aria-labelledby="about-heading">
+    <!-- =========================================
+         2. ABOUT ME (vintage diary / scrapbook)
+         ========================================= -->
+      <!-- Paper texture, soft blobs and draggable stickers -->
+      <div class="about-paper" aria-hidden="true">
+        <div class="about-stickers">
+          <svg class="sticker sticker--spark" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 0C12.9 8.4 15.6 11.1 24 12 15.6 12.9 12.9 15.6 12 24 11.1 15.6 8.4 12.9 0 12 8.4 11.1 11.1 8.4 12 0Z"/></svg>
+          <svg class="sticker sticker--coffee" viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 5.5c0-1 .8-1 .8-2M11.5 5.5c0-1 .8-1 .8-2"/></g></svg>
+          <svg class="sticker sticker--leaf" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M20 4c-8 0-14 4.5-14 11a5 5 0 0 0 5 5c6.5 0 9-6 9-16z"/><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" d="M17 7c-5 3-8 7-10 13"/></svg>
+        </div>
+      </div>
+
+      <div class="section__inner about__inner">
+
+        <div class="about-hero">
+          <!-- Portrait: same photo, circular, flips to a diary note -->
+          <figure class="about-portrait">
+            <span class="about-portrait__tape" aria-hidden="true"></span>
+            <button class="about-portrait__flip" id="portrait-flip" type="button" aria-pressed="false" aria-label="Flip the portrait to read a diary note">
+              <span class="about-portrait__inner">
+                <span class="about-portrait__face about-portrait__face--front">
+                  <img src="assets/images/navya-portrait.jpg"
+                       alt="Portrait of Navya Sree PothamSetty smiling in front of a flowering bougainvillea bush"
+                       width="720" height="900" loading="lazy" decoding="async">
+                </span>
+                <span class="about-portrait__face about-portrait__face--back">
+                  <span class="about-portrait__note">dear diary,<br>still learning,<br>still curious. <span aria-hidden="true">&hearts;</span></span>
+                </span>
+              </span>
+            </button>
+          </figure>
+
+          <div class="about-editorial">
+            <p class="eyebrow">
+              <span class="eyebrow__index">02 /</span>
+              <span class="eyebrow__text">About me</span>
+            </p>
+            <h2 class="about-editorial__name" id="about-heading">Navya Sree PothamSetty</h2>
+            <p class="about-editorial__intro">
+              Second-year <span class="marker marker--mint">Computer Science Engineering</span> student exploring <span class="marker marker--plum">AI, Data Science</span>,
+              and new opportunities across technology. Driven by curiosity, I enjoy <span class="marker marker--gold">learning by building</span> and staying open to what&rsquo;s next.
+              I like the process of turning an idea into something I can actually use,
+              and I&rsquo;m happiest when I&rsquo;m learning something new.
+              For now, my focus is on strengthening the fundamentals and staying open to where they lead.
+            </p>
+          </div>
+        </div>
+
+        <div class="about-scraps">
+          <ul class="bento">
+            <li class="bento-card bento-card--work">
+              <button class="bento-card__action" type="button" data-toast="Open to work &mdash; feel free to reach out!">
+                <span class="bento-card__icon" aria-hidden="true"><span class="bento-card__dot"></span></span>
+                <span class="bento-card__text">Open to work</span>
+              </button>
+            </li>
+            <li class="bento-card bento-card--year">
+              <span class="bento-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 2.5 7 10 11l7.5-4z"/><path d="M2.5 11 10 15l7.5-4"/><path d="M2.5 15 10 19l7.5-4"/></svg>
+              </span>
+              <span class="bento-card__text">2nd Year Engineering (CSE)</span>
+            </li>
+            <li class="bento-card bento-card--inst">
+              <span class="bento-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5 10 4l7.5 3.5L10 11z"/><path d="M5.5 9.6v3.8c0 1 2 1.9 4.5 1.9s4.5-.9 4.5-1.9V9.6"/><path d="M17.5 7.5v4.5"/></svg>
+              </span>
+              <span class="bento-card__text">Amrita Vishwa Vidyapeetham, Bengaluru</span>
+            </li>
+            <li class="bento-card bento-card--place">
+              <span class="bento-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17.5s5.5-4.9 5.5-9a5.5 5.5 0 1 0-11 0c0 4.1 5.5 9 5.5 9z"/><circle cx="10" cy="8.4" r="2"/></svg>
+              </span>
+              <span class="bento-card__text">Tirupati, Andhra Pradesh</span>
+              <svg class="bento-card__path" viewBox="0 0 120 18" fill="none" aria-hidden="true"><path d="M2 14 C 30 4, 60 4, 118 10" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-dasharray="1 5"/></svg>
+            </li>
+          </ul>
+
+          <div class="about-beyond">
+            <p class="about-beyond__label">Beyond academics</p>
+            <ul class="bento bento--two">
+              <li class="bento-card bento-card--movies">
+                <span class="bento-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="14" height="9" rx="1"/><path d="M3.5 8 5 4.5l13 1.8-.7 1.7z"/><path d="m6.5 5.2.9 2.6M10.5 5.8l.9 2.6M14.5 6.4l.9 2.6"/></svg>
+                </span>
+                <span class="bento-card__text">Movies &amp; Storytelling</span>
+                <span class="bento-card__tip" aria-hidden="true">now showing</span>
+              </li>
+              <li class="bento-card bento-card--music">
+                <span class="bento-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15.5V5.5l7-1.5v10"/><circle cx="6" cy="15.5" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+                </span>
+                <span class="bento-card__text">Music &amp; Dancing</span>
+                <span class="bento-card__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <span class="diary-toast" id="diary-toast" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="view lab section" id="learning" data-view="learning" tabindex="-1" aria-labelledby="learning-heading">
+    <!-- =========================================
+         3. LEARNING
+         ========================================= -->
+      <div class="section__inner lab__inner">
+
+        <header class="lab__head">
+          <div class="lab__head-main">
+            <p class="lab__pill"><span aria-hidden="true"></span>03 / Learning</p>
+            <h2 class="lab__heading" id="learning-heading">
+              Turning fundamentals into <em>intuition</em>, one concept at a time.
+            </h2>
+          </div>
+
+          <div class="lab__head-side">
+            <div class="lab-gem">
+              <canvas class="lab-gem__canvas" id="gem-canvas" width="120" height="120" aria-hidden="true"></canvas>
+            </div>
+            <button class="lab-flip-all" id="flip-all" type="button" aria-pressed="false">
+              <span class="lab-flip-all__label">Flip All Cards</span>
+              <span aria-hidden="true">&#8635;</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="flip-cards">
+          <!-- 01 / Learnt -->
+          <button class="flip-card" type="button" aria-expanded="false"
+                  aria-label="Entry 01, learnt: core programming and DSA basics, HTML, CSS and responsive layouts, turning ideas into mini prototypes.">
+            <span class="flip-card__tilt">
+              <span class="flip-card__inner">
+                <span class="flip-card__face flip-card__face--front">
+                  <span class="flip-card__washi flip-card__washi--gold" aria-hidden="true"></span>
+                  <span class="flip-card__glare" aria-hidden="true"></span>
+                  <span class="flip-card__entry">
+                    <span>01 /</span>
+                    <span class="flip-card__flip-icon" aria-hidden="true">&#8635;</span>
+                  </span>
+                  <span class="flip-card__title">What I Learnt</span>
+                  <span class="flip-card__body">
+                    <span class="diary-line"><i class="diary-line__dot diary-line__dot--sage"></i>Core Programming &amp; DSA Basics</span>
+                    <span class="diary-line"><i class="diary-line__dot diary-line__dot--gold"></i>HTML, CSS &amp; Responsive Layouts</span>
+                    <span class="diary-line">
+                      <i class="diary-line__dot diary-line__dot--plum"></i>
+                      <span>Turning ideas into mini prototypes</span>
+                      <svg class="diary-line__doodle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 5.5c0-1 .8-1 .8-2M11.5 5.5c0-1 .8-1 .8-2"/></svg>
+                    </span>
+                  </span>
+                  <span class="flip-card__quote">&ldquo;Strong roots make taller trees.&rdquo;</span>
+                </span>
+
+                <span class="flip-card__face flip-card__face--back">
+                  <span class="flip-card__washi flip-card__washi--gold" aria-hidden="true"></span>
+                  <span class="flip-card__glare" aria-hidden="true"></span>
+                  <span class="flip-card__back-head">Tools &amp; languages</span>
+                  <span class="flip-card__tags">
+                    <span class="flip-tag">C</span>
+                    <span class="flip-tag">Java</span>
+                    <span class="flip-tag">Python</span>
+                    <span class="flip-tag">HTML</span>
+                    <span class="flip-tag">CSS</span>
+                    <span class="flip-tag">SQL</span>
+                  </span>
+                  <span class="flip-card__return">Tap to return <span aria-hidden="true">&#8617;</span></span>
+                </span>
+              </span>
+            </span>
+          </button>
+
+          <!-- 02 / Focus -->
+          <button class="flip-card flip-card--focus" type="button" aria-expanded="false"
+                  aria-label="Entry 02, focus: AI and Data Science foundations. Strengthening Python, problem-solving, and learning how data shapes real-world models.">
+            <span class="flip-card__tilt">
+              <span class="flip-card__inner">
+                <span class="flip-card__face flip-card__face--front">
+                  <span class="flip-card__washi flip-card__washi--sage" aria-hidden="true"></span>
+                  <span class="flip-card__glare" aria-hidden="true"></span>
+                  <span class="flip-card__entry">
+                    <span>02 /</span>
+                    <span class="flip-card__flip-icon" aria-hidden="true">&#8635;</span>
+                  </span>
+                  <span class="flip-card__title">Currently Focusing On</span>
+                  <span class="flip-card__body">
+                    <span class="entry-title">AI &amp; Data Science Foundations</span>
+                    <span class="entry-bar" aria-hidden="true"><span class="entry-bar__fill"></span></span>
+                    <span class="entry-desc">Strengthening Python, problem-solving, and learning how data shapes real-world models.</span>
+                  </span>
+                  <span class="flip-card__quote flip-card__quote--sage">Learn &middot; Build &middot; Iterate</span>
+                </span>
+
+                <span class="flip-card__face flip-card__face--back">
+                  <span class="flip-card__washi flip-card__washi--sage" aria-hidden="true"></span>
+                  <span class="flip-card__glare" aria-hidden="true"></span>
+                  <span class="flip-card__back-head">On my desk right now</span>
+                  <span class="flip-card__tags">
+                    <span class="flip-tag">DSA</span>
+                    <span class="flip-tag">AI &amp; Data Science fundamentals</span>
+                    <span class="flip-tag">Building working prototypes</span>
+                  </span>
+                  <span class="flip-card__return">Tap to return <span aria-hidden="true">&#8617;</span></span>
+                </span>
+              </span>
+            </span>
+          </button>
+
+          <!-- 03 / Interests -->
+          <button class="flip-card" type="button" aria-expanded="false"
+                  aria-label="Entry 03, interests: AI and machine learning, data science, creative web, storytelling.">
+            <span class="flip-card__tilt">
+              <span class="flip-card__inner">
+                <span class="flip-card__face flip-card__face--front">
+                  <span class="flip-card__washi flip-card__washi--blush" aria-hidden="true"></span>
+                  <span class="flip-card__glare" aria-hidden="true"></span>
+                  <span class="flip-card__entry">
+                    <span>03 /</span>
+                    <span class="flip-card__flip-icon" aria-hidden="true">&#8635;</span>
+                  </span>
+                  <span class="flip-card__title">My Interests</span>
+                  <span class="flip-card__body flip-card__body--pills">
+                    <span class="interest-pill interest-pill--mint">
+                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h4M9 3v5l-5 7.5A1.8 1.8 0 0 0 5.5 18h9a1.8 1.8 0 0 0 1.5-2.5L11 8V3"/><path d="M6.5 13h7"/></svg>
+                      AI &amp; ML
+                    </span>
+                    <span class="interest-pill interest-pill--gold">
+                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h14M5 17V9M10 17V4M15 17v-6"/></svg>
+                      Data Science
+                    </span>
+                    <span class="interest-pill interest-pill--plum">
+                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5c.6 4 1.9 5.3 5.9 5.9-4 .6-5.3 1.9-5.9 5.9-.6-4-1.9-5.3-5.9-5.9 4-.6 5.3-1.9 5.9-5.9z"/></svg>
+                      Creative Web
+                    </span>
+                    <span class="interest-pill interest-pill--cream">
+                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5a5 5 0 0 0-2.8 9.1c.5.4.8 1 .8 1.6v.3h4v-.3c0-.6.3-1.2.8-1.6A5 5 0 0 0 10 2.5z"/><path d="M8 16h4M8.5 18h3"/></svg>
+                      Storytelling
+                    </span>
+                  </span>
+                  <span class="flip-card__quote">&ldquo;Always curious what&rsquo;s next.&rdquo;
+                    <svg class="flip-card__doodle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-5 2-7 5-7 0 4-2 6-5 7zM14 12c5 0 7 2 7 5-4 0-6-2-7-5zM12 14c0 5-2 7-5 7 0-4 2-6 5-7zM10 12c-5 0-7-2-7-5 4 0 6 2 7 5z"/></svg>
+                  </span>
+                </span>
+
+                <span class="flip-card__face flip-card__face--back">
+                  <span class="flip-card__washi flip-card__washi--blush" aria-hidden="true"></span>
+                  <span class="flip-card__glare" aria-hidden="true"></span>
+                  <span class="flip-card__back-head">What pulls me in</span>
+                  <span class="flip-card__tags">
+                    <span class="flip-tag">Machine Learning</span>
+                    <span class="flip-tag">Problem Solving</span>
+                    <span class="flip-tag">Building new stuff</span>
+                  </span>
+                  <span class="flip-card__return">Tap to return <span aria-hidden="true">&#8617;</span></span>
+                </span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Studied technologies -->
+        <div class="lab-strip">
+          <span class="lab-strip__label">Foundation</span>
+          <ul class="lab-strip__pills">
+            <li class="tech-pill tech-pill--cream">C</li>
+            <li class="tech-pill tech-pill--plum">Java</li>
+            <li class="tech-pill tech-pill--gold">Python</li>
+            <li class="tech-pill tech-pill--mint">HTML</li>
+            <li class="tech-pill tech-pill--cream">CSS</li>
+            <li class="tech-pill tech-pill--plum">SQL</li>
+          </ul>
+        </div>
+      </div>
+
+    <!-- Slim plum bar pinned under the Learning page -->
+    <div class="lab-bar">
+      <div class="lab-bar__meta">
+        <span class="lab-bar__item"><span class="lab-bar__label">Focus</span> AI &amp; Data Science</span>
+        <span class="lab-bar__item"><span class="lab-bar__label">Approach</span> Learn &middot; Build &middot; Iterate</span>
+      </div>
+      <a class="lab-bar__next" href="#projects">
+        <span>Next: Projects</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+    </section>
+
+    <section class="view projects section" id="projects" data-view="projects" tabindex="-1" aria-labelledby="projects-heading">
+    <!-- =========================================
+         4. PROJECTS
+         ========================================= -->
+      <!-- Decorative accents -->
+      <div class="projects__accents" aria-hidden="true">
+        <svg class="projects-spark projects-spark--a" viewBox="0 0 24 24" focusable="false"><path d="M12 0C12.9 8.4 15.6 11.1 24 12 15.6 12.9 12.9 15.6 12 24 11.1 15.6 8.4 12.9 0 12 8.4 11.1 11.1 8.4 12 0Z"/></svg>
+        <svg class="projects-spark projects-spark--b" viewBox="0 0 24 24" focusable="false"><path d="M12 0C12.9 8.4 15.6 11.1 24 12 15.6 12.9 12.9 15.6 12 24 11.1 15.6 8.4 12.9 0 12 8.4 11.1 11.1 8.4 12 0Z"/></svg>
+        <span class="projects-dot projects-dot--a"></span>
+        <span class="projects-dot projects-dot--b"></span>
+        <span class="projects-dot projects-dot--c"></span>
+        <svg class="projects-arc projects-arc--left" viewBox="0 0 420 200" preserveAspectRatio="xMinYMax meet" focusable="false">
+          <path d="M-20 190 C 90 110, 210 140, 300 84 S 400 36, 440 54" stroke="#d97a54" stroke-opacity="0.13" stroke-width="1" fill="none"/>
+          <path d="M-20 208 C 100 138, 220 166, 310 112 S 410 66, 440 82" stroke="#2d1a2e" stroke-opacity="0.08" stroke-width="1" fill="none"/>
+        </svg>
+        <svg class="projects-arc projects-arc--right" viewBox="0 0 420 200" preserveAspectRatio="xMaxYMax meet" focusable="false">
+          <path d="M440 186 C 340 104, 220 150, 130 90 S 30 38, -10 60" stroke="#d97a54" stroke-opacity="0.13" stroke-width="1" fill="none"/>
+          <path d="M440 206 C 330 132, 210 174, 120 118 S 20 66, -10 86" stroke="#2d1a2e" stroke-opacity="0.08" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+
+      <div class="section__inner projects__inner">
+        <header class="projects__head">
+          <p class="eyebrow">
+            <span class="eyebrow__index">04 /</span>
+            <span class="eyebrow__text">Projects</span>
+          </p>
+          <h2 class="projects__heading" id="projects-heading">Things I&rsquo;ve explored and built.</h2>
+        </header>
+
+        <div class="projects__grid">
+          <!-- 01 / MedAssist -->
+          <article class="project-card">
+            <span class="project-card__tab project-card__tab--sage">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5V15a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 17 15V8.5A1.5 1.5 0 0 0 15.5 7H10L8.5 5H4.5A1.5 1.5 0 0 0 3 6.5z"/></svg>
+              01 / MedAssist
+            </span>
+            <div class="project-card__head">
+              <span class="project-card__index">01</span>
+              <span class="project-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h4l2-5 3 10 2.5-5H18"/></svg>
+              </span>
+            </div>
+            <h3 class="project-card__title">MedAssist</h3>
+            <p class="project-card__subtitle">Emergency Patient Priority Management &amp; Smart Doctor Assignment</p>
+            <p class="project-card__tag">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="2.6"/><path d="M3.5 16c.5-2.6 2.3-4 4.5-4 1 0 1.9.3 2.6.9"/><path d="m12.5 13.5 1.6 1.6 3-3.2"/></svg>
+              <span>Auto-assigned by symptoms</span>
+            </p>
+            <ul class="project-card__pills">
+              <li class="pill"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4"/></svg>Java</li>
+              <li class="pill"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4"/></svg>HTML/CSS/JS</li>
+              <li class="pill"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 3 6.5 10 10l7-3.5z"/><path d="m3 10 7 3.5 7-3.5"/></svg>Min Heap</li>
+              <li class="pill"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 3 6.5 10 10l7-3.5z"/><path d="m3 10 7 3.5 7-3.5"/></svg>HashMap</li>
+            </ul>
+
+            <!-- Live Min Heap demo -->
+            <div class="mini-demo">
+              <div class="mini-demo__head">
+                <span class="mini-demo__title">Min Heap Priority Queue</span>
+                <span class="mini-demo__count" data-heap-count>3 patients</span>
+              </div>
+              <ol class="mini-demo__list" data-heap-list></ol>
+              <div class="mini-demo__actions">
+                <button class="mini-demo__btn mini-demo__btn--critical" type="button" data-heap-add="critical">+ Critical</button>
+                <button class="mini-demo__btn" type="button" data-heap-add="mild">+ Mild</button>
+              </div>
+            </div>
+
+            <button class="project-card__link" type="button" data-case="medassist" aria-haspopup="dialog" aria-controls="case-medassist">
+              <span>View case study</span>
+              <svg class="project-card__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+            </button>
+          </article>
+
+          <!-- 02 / Civic-AI -->
+          <article class="project-card">
+            <span class="project-card__tab project-card__tab--gold">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5V15a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 17 15V8.5A1.5 1.5 0 0 0 15.5 7H10L8.5 5H4.5A1.5 1.5 0 0 0 3 6.5z"/></svg>
+              02 / Civic-AI
+            </span>
+            <div class="project-card__head">
+              <span class="project-card__index">02</span>
+              <span class="project-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5 4 5v4.5c0 3.6 2.4 6.6 6 8 3.6-1.4 6-4.4 6-8V5z"/><path d="m7.3 9.8 2 2 3.6-3.8"/></svg>
+              </span>
+            </div>
+            <h3 class="project-card__title">Civic-AI</h3>
+            <p class="project-card__subtitle">AI-Powered Verification of Public-Service Claims</p>
+            <p class="project-card__tag">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5c.6 4 1.9 5.3 5.9 5.9-4 .6-5.3 1.9-5.9 5.9-.6-4-1.9-5.3-5.9-5.9 4-.6 5.3-1.9 5.9-5.9z"/><path d="M15.6 13.4c.2 1.3.8 1.9 2.1 2.1-1.3.2-1.9.8-2.1 2.1-.2-1.3-.8-1.9-2.1-2.1 1.3-.2 1.9-.8 2.1-2.1z"/></svg>
+              <span>Hackathon &middot; Case Study</span>
+            </p>
+            <ul class="project-card__pills">
+              <li class="pill">Python</li>
+              <li class="pill">RAG</li>
+              <li class="pill">Vector DB</li>
+              <li class="pill">OCR</li>
+            </ul>
+
+            <!-- Live claim scanner demo -->
+            <div class="mini-demo">
+              <div class="mini-demo__head">
+                <span class="mini-demo__title">Claim Scanner</span>
+                <span class="mini-demo__count">OCR &middot; RAG</span>
+              </div>
+              <div class="mini-demo__scan" data-scan>
+                <span class="mini-demo__doc">Claim #0042<br>Forwarded notice &middot; screenshot<br>Checked against official source</span>
+                <span class="mini-demo__scanline" aria-hidden="true"></span>
+                <span class="mini-demo__stamp" aria-hidden="true">Verified &#10003;</span>
+              </div>
+              <div class="mini-demo__actions">
+                <button class="mini-demo__btn" type="button" data-scan-btn>Scan Claim &#8599;</button>
+              </div>
+            </div>
+
+            <button class="project-card__link" type="button" data-case="civic-ai" aria-haspopup="dialog" aria-controls="case-civic-ai">
+              <span>View case study</span>
+              <svg class="project-card__arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+            </button>
+          </article>
+        </div>
+      </div>
+
+    <!-- Slim plum bar under the Projects page -->
+    <div class="projects-bar">
+      <div class="projects-bar__meta">
+        <span class="projects-bar__item"><span class="projects-bar__label">Focus</span> AI &amp; Data Science</span>
+        <span class="projects-bar__item"><span class="projects-bar__label">Approach</span> Learn &middot; Build &middot; Iterate</span>
+      </div>
+      <a class="projects-bar__next" href="#connect">
+        <span>Next: Connect</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </section>
+
+    <section class="view connect section" id="connect" data-view="connect" tabindex="-1" aria-labelledby="connect-heading">
+    <!-- =========================================
+         5. CONNECT
+         ========================================= -->
+      <!-- Decorative accents: sparkles, dot stars and corner arcs. -->
+      <div class="connect__accents" aria-hidden="true">
+        <svg class="connect-spark connect-spark--a" viewBox="0 0 24 24" focusable="false"><path d="M12 0C12.9 8.4 15.6 11.1 24 12 15.6 12.9 12.9 15.6 12 24 11.1 15.6 8.4 12.9 0 12 8.4 11.1 11.1 8.4 12 0Z"/></svg>
+        <svg class="connect-spark connect-spark--b" viewBox="0 0 24 24" focusable="false"><path d="M12 0C12.9 8.4 15.6 11.1 24 12 15.6 12.9 12.9 15.6 12 24 11.1 15.6 8.4 12.9 0 12 8.4 11.1 11.1 8.4 12 0Z"/></svg>
+        <svg class="connect-spark connect-spark--c" viewBox="0 0 24 24" focusable="false"><path d="M12 0C12.9 8.4 15.6 11.1 24 12 15.6 12.9 12.9 15.6 12 24 11.1 15.6 8.4 12.9 0 12 8.4 11.1 11.1 8.4 12 0Z"/></svg>
+        <span class="connect-dot connect-dot--a"></span>
+        <span class="connect-dot connect-dot--b"></span>
+        <span class="connect-dot connect-dot--c"></span>
+        <span class="connect-dot connect-dot--d"></span>
+        <svg class="connect-arc connect-arc--left" viewBox="0 0 420 220" preserveAspectRatio="xMinYMax meet" focusable="false">
+          <path d="M-20 210 C 90 120, 210 150, 300 90 S 400 40, 440 60" stroke="#d97a54" stroke-opacity="0.14" stroke-width="1" fill="none"/>
+          <path d="M-20 230 C 100 150, 220 176, 310 120 S 410 72, 440 90" stroke="#f3ece4" stroke-opacity="0.1" stroke-width="1" fill="none"/>
+        </svg>
+        <svg class="connect-arc connect-arc--right" viewBox="0 0 420 220" preserveAspectRatio="xMaxYMax meet" focusable="false">
+          <path d="M440 200 C 340 110, 220 160, 130 96 S 30 40, -10 64" stroke="#d97a54" stroke-opacity="0.14" stroke-width="1" fill="none"/>
+          <path d="M440 222 C 330 140, 210 186, 120 124 S 20 70, -10 92" stroke="#f3ece4" stroke-opacity="0.1" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+
+      <div class="section__inner connect__inner">
+        <div class="connect__grid">
+          <!-- Left: the invitation -->
+          <div class="connect__invite">
+            <p class="eyebrow">
+              <span class="eyebrow__index">05 /</span>
+              <span class="eyebrow__text">Connect</span>
+            </p>
+            <h2 class="connect__heading" id="connect-heading">
+              Let&rsquo;s build something <em>thoughtful</em> together.
+            </h2>
+            <p class="connect__support">
+              Always open to internships, collaborations, tech conversations, and new opportunities.
+            </p>
+            <p class="connect__status">
+              <span class="connect__status-dot" aria-hidden="true"></span>
+              <span>Open to work &middot; Bengaluru / Tirupati</span>
+            </p>
+          </div>
+
+          <!-- Right: contact rows + buttons -->
+          <div class="connect__details">
+            <button class="connect-row" id="copy-email" type="button" data-email="navyapothams@gmail.com">
+              <span class="connect-row__label">Email</span>
+              <span class="connect-row__value">navyapothams@gmail.com</span>
+              <span class="connect-row__hint" aria-hidden="true">Copy</span>
+            </button>
+
+            <a class="connect-row" href="tel:+918019100399">
+              <span class="connect-row__label">Phone</span>
+              <span class="connect-row__value">+91 80191 00399</span>
+              <span class="connect-row__arrow" aria-hidden="true">&nearr;</span>
+            </a>
+
+            <div class="connect__buttons">
+              <a class="connect-btn connect-btn--cream" href="https://www.linkedin.com/in/navya-pothams-918112443/" target="_blank" rel="noopener noreferrer">
+                <span>LinkedIn</span>
+                <span aria-hidden="true">&nearr;</span>
+              </a>
+              <a class="connect-btn connect-btn--ghost" href="https://github.com/navyapothams" target="_blank" rel="noopener noreferrer">
+                <span>GitHub</span>
+                <span aria-hidden="true">&nearr;</span>
+              </a>
+              <a class="connect-btn connect-btn--ghost" href="https://www.instagram.com/navya_pothams/" target="_blank" rel="noopener noreferrer">
+                <span>Instagram</span>
+                <span aria-hidden="true">&nearr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <span class="connect-toast" id="connect-toast" role="status" aria-live="polite"></span>
+      </div>
+
+    <!-- Minimal footer anchor for this page -->
+    <footer class="connect-footer">
+      <p class="connect-footer__copy">&copy; 2026 Navya Sree PothamSetty</p>
+      <p class="connect-footer__focus">Focus: AI &amp; Data Science</p>
+      <a class="connect-footer__back" href="#home">
+        <span>Back to welcome</span>
+        <span aria-hidden="true">&uarr;</span>
+      </a>
+    </footer>
+    </section>
+    </div>
+  </div>
+
+    <!-- =========================================
+         CASE STUDY DRAWERS
+         ========================================= -->
+    <div class="case-drawer" id="case-medassist" role="dialog" aria-modal="true" aria-labelledby="case-medassist-title" aria-hidden="true">
+      <div class="case-drawer__scrim" data-close></div>
+      <article class="case-drawer__panel">
+        <header class="case-drawer__head">
+          <div>
+            <p class="case-drawer__index">Case study / 01</p>
+            <h3 class="case-drawer__title" id="case-medassist-title">MedAssist</h3>
+            <p class="case-drawer__subtitle">Emergency Patient Priority Management &amp; Smart Doctor Assignment</p>
+          </div>
+          <button class="case-drawer__close" type="button" data-close aria-label="Close case study">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+          </button>
+        </header>
+
+        <div class="case-drawer__body">
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.5M10 13.5v.01"/></svg>
+              Overview &amp; Problem
+            </h4>
+            <p>Emergency patient priority management and smart doctor assignment: as soon as a patient&rsquo;s symptoms and urgency are entered, critical cases are prioritised and allotted to the matching specialist.</p>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="15" r="2"/><circle cx="15" cy="5" r="2"/><path d="M5 13V9a4 4 0 0 1 4-4h4"/></svg>
+              How It Works
+            </h4>
+            <ol class="case-steps">
+              <li>A patient&rsquo;s symptoms and urgency are entered.</li>
+              <li>A custom Min Heap prioritises the most critical cases.</li>
+              <li>The case is auto-allotted to the matching specialist doctor with the lowest active workload.</li>
+            </ol>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="8" height="8" rx="1"/><path d="M9 3v3M11 3v3M9 14v3M11 14v3M3 9h3M3 11h3M14 9h3M14 11h3"/></svg>
+              Solution &amp; Tech Stack
+            </h4>
+            <ul class="case-tags">
+              <li>Java</li><li>HTML/CSS/JS</li><li>JSON Storage</li>
+              <li>Min Heap</li><li>HashMap</li><li>Queue</li><li>ArrayList</li><li>TreeMap</li>
+            </ul>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 3 6.5 10 10l7-3.5z"/><path d="m3 10 7 3.5 7-3.5"/><path d="m3 13.5 7 3.5 7-3.5"/></svg>
+              Architecture &amp; Portals
+            </h4>
+            <p>Three portals: Admin, Receptionist and Doctor.</p>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="15" r="2"/><circle cx="14" cy="7" r="2"/><path d="M6 7v6M14 9c0 3-2 4-6 4"/></svg>
+              Core Data Structures
+            </h4>
+            <p>Min Heap for priority ordering, with HashMap, Queue, ArrayList and TreeMap, and JSON storage for persistence.</p>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7" r="2.6"/><path d="M3 16c.4-2.7 2-4.2 4.5-4.2S11.6 13.3 12 16"/><path d="M12.5 4.7a2.6 2.6 0 0 1 0 4.6M14 11.9c1.7.4 2.7 1.8 3 4.1"/></svg>
+              Team
+            </h4>
+            <p class="case-team">Navya Sree P &middot; Rama D &middot; Niharika K</p>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.2l2.8 1.8"/></svg>
+              Status
+            </h4>
+            <p class="case-status">In progress &middot; GitHub coming soon.</p>
+          </section>
+        </div>
+      </article>
+    </div>
+
+    <div class="case-drawer" id="case-civic-ai" role="dialog" aria-modal="true" aria-labelledby="case-civic-ai-title" aria-hidden="true">
+      <div class="case-drawer__scrim" data-close></div>
+      <article class="case-drawer__panel">
+        <header class="case-drawer__head">
+          <div>
+            <p class="case-drawer__index">Case study / 02</p>
+            <h3 class="case-drawer__title" id="case-civic-ai-title">Civic-AI</h3>
+            <p class="case-drawer__subtitle">AI-Powered Verification of Public-Service Claims</p>
+          </div>
+          <button class="case-drawer__close" type="button" data-close aria-label="Close case study">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+          </button>
+        </header>
+
+        <div class="case-drawer__body">
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.5M10 13.5v.01"/></svg>
+              Overview &amp; Problem
+            </h4>
+            <p>AI-powered verification of public-service claims, built during a hackathon: forwarded claims and screenshots are checked against official notices rather than taken at face value.</p>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="15" r="2"/><circle cx="15" cy="5" r="2"/><path d="M5 13V9a4 4 0 0 1 4-4h4"/></svg>
+              How It Works
+            </h4>
+            <p>OCR reads the forwarded claim or screenshot, RAG retrieves the relevant official notice from a Vector DB, and Python backend APIs connect the pipeline so the claim can be checked against the source.</p>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="8" height="8" rx="1"/><path d="M9 3v3M11 3v3M9 14v3M11 14v3M3 9h3M3 11h3M14 9h3M14 11h3"/></svg>
+              Solution &amp; Tech Stack
+            </h4>
+            <ul class="case-tags">
+              <li>Python backend APIs</li><li>Vector DB</li><li>RAG</li><li>OCR</li>
+            </ul>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 4 5v4.5c0 3.6 2.4 6.6 6 8 3.6-1.4 6-4.4 6-8V5z"/><path d="m7.3 9.8 2 2 3.6-3.8"/></svg>
+              Verification Challenges
+            </h4>
+            <ul class="case-list">
+              <li>Missing context</li>
+              <li>Scope distortion</li>
+              <li>Date confusion</li>
+              <li>Conflicting sources</li>
+              <li>&ldquo;Unable to verify&rdquo; fallback</li>
+              <li>Source traceability</li>
+            </ul>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-block__title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.2l2.8 1.8"/></svg>
+              Status
+            </h4>
+            <p class="case-status">In progress &middot; GitHub coming soon.</p>
+          </section>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Copper Orbit cursor: activated by js/main.js on precise pointers only. -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__ring"></span>
+    <span class="cursor__dot"></span>
+    <span class="cursor__label">View</span>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/welcome-canvas.js"></script>
+</body>
+</html>

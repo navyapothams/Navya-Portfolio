@@ -1,0 +1,161 @@
+﻿/* ==========================================
+   BASE STYLES (base.css)
+   ==========================================
+   This file sets sensible defaults so the site looks consistent across browsers.
+   It includes:
+   - a small reset (removes weird default spacing)
+   - base typography and colors
+   - accessible focus styles
+   - utility helpers (like .sr-only)
+*/
+
+/* ------------------------------------------
+   1. RESET / NORMALIZE
+   ------------------------------------------
+   Browsers have default margins/paddings that vary. We reset them for consistency.
+*/
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* padding/border are included in element width/height (easier layout math) */
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth; /* smooth scrolling for anchor links (JS will enhance this later) */
+  font-size: 16px;         /* base size: 1rem = 16px */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-ink);
+  background-color: var(--color-chalk);
+  overflow-x: hidden; /* prevents accidental horizontal scrolling */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Make media elements behave nicely */
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Inherit fonts for form controls/buttons */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Remove default list styles (we'll add our own where needed) */
+ul,
+ol {
+  list-style: none;
+}
+
+/* Links inherit color by default; we style specific links in styles.css */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ------------------------------------------
+   2. TYPOGRAPHY BASICS
+   ------------------------------------------ */
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-aubergine);
+  text-wrap: balance; /* helps headings wrap nicely */
+}
+
+p {
+  text-wrap: pretty; /* avoids awkward single-word last lines where supported */
+}
+
+strong {
+  font-weight: 600;
+}
+
+em {
+  font-style: italic;
+  font-family: var(--font-serif); /* editorial italic feel */
+}
+
+/* ------------------------------------------
+   3. ACCESSIBILITY
+   ------------------------------------------ */
+
+/* Visible focus style for keyboard users (important for accessibility).
+   :focus-visible shows the outline when using keyboard, not usually on mouse click. */
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 3px;
+}
+
+/* Skip link style (if we add one later) and screen-reader-only helper */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 1, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A utility to hide elements (used by JS for welcome screen etc.) */
+[hidden] {
+  display: none !important;
+}
+
+/* ------------------------------------------
+   4. REDUCED MOTION SUPPORT
+   ------------------------------------------
+   Some users prefer less motion. This respects that system setting.
+   We reduce/disable animations and smooth scrolling for them.
+*/
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------
+   5. SELECTION STYLE (small brand touch)
+   ------------------------------------------ */
+::selection {
+  background: rgba(185, 111, 75, 0.22);
+  color: var(--color-aubergine);
+}
