@@ -90,19 +90,23 @@
         <span class="nav__brand-name">Navya Pothams</span>
       </a>
 
+      <div class="nav__center" id="nav-menu">
+        <span class="washi-tape washi-tape--left" aria-hidden="true"></span>
+        <span class="washi-tape washi-tape--right" aria-hidden="true"></span>
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link" href="#home">Welcome</a></li>
+          <li class="nav__item"><a class="nav__link" href="#about">About</a></li>
+          <li class="nav__item"><a class="nav__link" href="#learning">Learning</a></li>
+          <li class="nav__item"><a class="nav__link" href="#projects">Projects</a></li>
+          <li class="nav__item"><a class="nav__link nav__link--contact" href="#connect">Connect</a></li>
+        </ul>
+      </div>
+
       <div class="nav__right">
-        <div class="nav__menu" id="nav-menu">
-          <ul class="nav__list">
-            <li class="nav__item"><a class="nav__link" href="#about">About</a></li>
-            <li class="nav__item"><a class="nav__link" href="#learning">Learning</a></li>
-            <li class="nav__item"><a class="nav__link" href="#projects">Projects</a></li>
-            <li class="nav__item"><a class="nav__link nav__link--contact" href="#connect">Connect</a></li>
-          </ul>
-          <button class="nav__replay" id="replay-intro" type="button" aria-label="Replay the introduction">
-            <span class="nav__replay-icon" aria-hidden="true">&#8635;</span>
-            <span class="nav__replay-text">Replay</span>
-          </button>
-        </div>
+        <button class="nav__replay" id="replay-intro" type="button" aria-label="Replay the introduction">
+          <span class="nav__replay-icon" aria-hidden="true">&#8635;</span>
+          <span class="nav__replay-text">Replay</span>
+        </button>
 
         <!-- Mood switcher: available on every page, saved in localStorage. -->
         <div class="theme-switch" role="group" aria-label="Colour theme">
@@ -228,6 +232,7 @@
           <span class="hero__meta-value">Learn &middot; Build &middot; Iterate</span>
         </div>
       </div>
+      <button class="page-turn" type="button" data-next="1" aria-label="Next chapter: About">&rarr;</button>
     </section>
 
     <section class="view about section section--light" id="about" data-view="about" tabindex="-1" aria-labelledby="about-heading">
@@ -331,6 +336,7 @@
 
         <span class="diary-toast" id="diary-toast" role="status" aria-live="polite"></span>
       </div>
+      <button class="page-turn" type="button" data-next="2" aria-label="Next chapter: Learning">&rarr;</button>
     </section>
 
     <section class="view lab section" id="learning" data-view="learning" tabindex="-1" aria-labelledby="learning-heading">
@@ -515,6 +521,7 @@
         <span aria-hidden="true">&rarr;</span>
       </a>
     </div>
+      <button class="page-turn" type="button" data-next="3" aria-label="Next chapter: Projects">&rarr;</button>
     </section>
 
     <section class="view projects section" id="projects" data-view="projects" tabindex="-1" aria-labelledby="projects-heading">
@@ -651,6 +658,7 @@
         <span>Next: Connect</span>
         <span aria-hidden="true">&rarr;</span>
       </a>
+      <button class="page-turn" type="button" data-next="4" aria-label="Next chapter: Connect">&rarr;</button>
     </section>
 
     <section class="view connect section" id="connect" data-view="connect" tabindex="-1" aria-labelledby="connect-heading">

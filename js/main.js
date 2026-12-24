@@ -147,8 +147,15 @@
   let showView = function () {};
 
   function setupViews() {
+    const viewport = $('#smooth-h-viewport');
     const track = $('#smooth-h-track');
     const sections = track ? $$('#smooth-h-track > section') : [];
+    const props = $('.hero__props');
+    const sunlight = $('.hero__sunlight');
+    const tiltCards = $$('#postcard, .flip-card, .project-card').map((el) => ({
+      el,
+      isFan: el.classList.contains('flip-card')
+    }));
     const header = $('#site-header');
     if (!track || !sections.length) return;
 
@@ -172,19 +179,47 @@
     let current = sections[0];
     let irisLock = false;
 
-    /* ---- Lerp-driven horizontal scroll ---- */
+    /* ---- Measured geometry + lerp-driven horizontal scroll ---- */
     let currentX = 0;
     let targetX = 0;
-    const ease = 0.085; // lower = silkier/floatier, higher = snappier
+    const ease = 0.09; // lower = silkier/floatier, higher = snappier
+    let panelWidth = 0;
+    let panelStops = [];
+    let maxScroll = 0;
 
-    function getMaxScroll() {
-      return Math.max(0, track.scrollWidth - window.innerWidth);
+    function measure() {
+      if (!isDesktop()) {
+        track.style.transform = '';
+        panelWidth = 0;
+        panelStops = [];
+        maxScroll = 0;
+        return;
+      }
+      // Strict clamp from the real track width; panel stops come from the
+      // actual 100vw sections so zoom levels stay aligned.
+      panelWidth = Math.round(sections[0].getBoundingClientRect().width || window.innerWidth);
+      maxScroll = Math.max(0, track.scrollWidth - window.innerWidth);
+      panelStops = sections.map((section) =>
+        Math.max(0, Math.min(maxScroll, Math.round(section.offsetLeft - track.offsetLeft)))
+      );
+      if (panelStops.length) panelStops[panelStops.length - 1] = maxScroll;
     }
+
     function clampTarget(x) {
-      return Math.max(0, Math.min(getMaxScroll(), x));
+      return Math.max(0, Math.min(maxScroll, x));
     }
-    function indexOf(view) {
-      return Math.max(0, sections.indexOf(view));
+    function nearestStop(x) {
+      let best = 0;
+      let dist = Infinity;
+      panelStops.forEach((stop, index) => {
+        const d = Math.abs(stop - x);
+        if (d < dist) { dist = d; best = index; }
+      });
+      return best;
+    }
+    function stopFor(view) {
+      const index = Math.max(0, sections.indexOf(view));
+      return clampTarget(panelStops[index] !== undefined ? panelStops[index] : index * panelWidth);
     }
 
     function setActive(view, updateHistory) {
@@ -201,7 +236,7 @@
     function scrollToView(view, smooth = true) {
       if (!view) return;
       if (isDesktop()) {
-        targetX = clampTarget(indexOf(view) * window.innerWidth);
+        targetX = stopFor(view);
         if (!smooth || prefersReducedMotion) {
           currentX = targetX;
           track.style.transform = 'translate3d(' + (-currentX) + 'px, 0, 0)';
@@ -211,6 +246,11 @@
         const top = view.getBoundingClientRect().top + window.scrollY - offset;
         window.scrollTo({ top: Math.max(0, top), behavior: smooth && !prefersReducedMotion ? 'smooth' : 'auto' });
       }
+    }
+
+    function goToChapter(index) {
+      const clamped = Math.max(0, Math.min(sections.length - 1, index));
+      scrollToView(sections[clamped]);
     }
 
     function playIris(view) {
@@ -239,8 +279,7 @@
       if (!scrollProgress) return;
       let pct = 0;
       if (isDesktop()) {
-        const max = getMaxScroll();
-        pct = max > 0 ? (currentX / max) * 100 : 0;
+        pct = maxScroll > 0 ? (currentX / maxScroll) * 100 : 0;
       } else {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         pct = max > 0 ? (window.scrollY / max) * 100 : 0;
@@ -266,10 +305,19 @@
       setActive(view, updateHistory);
     };
 
-    /* ---- Wheel -> silky horizontal inertia ---- */
+    /* ---- Wheel -> silky horizontal inertia + gentle chapter settle ---- */
+    let snapTimer = null;
+    let snapArmed = false;
     window.addEventListener('wheel', (event) => {
       if (!isDesktop()) return;
       if (event.target.closest('#site-header, #curtain, .chapter-curtain, .case-drawer')) return;
+      // Let any horizontally scrollable case-study rail handle its own swipes.
+      let rail = event.target;
+      while (rail && rail !== viewport && rail !== document.body) {
+        const style = getComputedStyle(rail);
+        if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && rail.scrollWidth > rail.clientWidth + 4) return;
+        rail = rail.parentElement;
+      }
       const sec = event.target.closest('section');
       // Allow internal vertical scroll only if a section itself overflows vertically.
       if (sec && sec.scrollHeight > sec.clientHeight + 4) {
@@ -279,16 +327,37 @@
       }
       event.preventDefault();
       targetX = clampTarget(targetX + event.deltaY * 1.1 + event.deltaX);
+      snapArmed = Math.abs(targetX - (panelStops[nearestStop(targetX)] || 0)) < panelWidth * 0.28;
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(() => {
+        if (snapArmed && isDesktop()) targetX = clampTarget(panelStops[nearestStop(targetX)] || 0);
+      }, 220);
     }, { passive: false });
+
+    /* ---- Touch / trackpad swipe on wide screens ---- */
+    let swipeStart = null;
+    viewport.addEventListener('pointerdown', (event) => {
+      if (!isDesktop() || event.pointerType === 'mouse') return;
+      if (event.target.closest('.case-drawer, .hero__postcard')) return;
+      swipeStart = { x: event.clientX, y: event.clientY };
+    });
+    viewport.addEventListener('pointerup', (event) => {
+      if (!swipeStart || !isDesktop()) return;
+      const dx = event.clientX - swipeStart.x;
+      const dy = event.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        targetX = clampTarget(targetX - dx * 1.4);
+      }
+    });
+    viewport.addEventListener('pointercancel', () => { swipeStart = null; });
 
     /* ---- Keyboard Left/Right glide ---- */
     window.addEventListener('keydown', (event) => {
       if (!isDesktop() || event.target.closest('input, textarea, select, .case-drawer')) return;
       const step = (delta) => {
         event.preventDefault();
-        const base = Math.round(targetX / window.innerWidth);
-        const index = Math.max(0, Math.min(sections.length - 1, base + delta));
-        scrollToView(sections[index]);
+        goToChapter(nearestStop(targetX) + delta);
       };
       if (event.key === 'ArrowRight' || event.key === 'PageDown') step(1);
       else if (event.key === 'ArrowLeft' || event.key === 'PageUp') step(-1);
@@ -296,35 +365,104 @@
       else if (event.key === 'End') { event.preventDefault(); scrollToView(sections[sections.length - 1]); }
     });
 
+    /* ---- Responsive recalculation: resize, zoom, orientation, fonts, images ---- */
+    let measureRaf = 0;
+    function recalc() {
+      if (measureRaf) return;
+      measureRaf = window.requestAnimationFrame(() => {
+        measureRaf = 0;
+        const activeIndex = Math.max(0, sections.indexOf(current));
+        const before = panelWidth + ':' + maxScroll;
+        measure();
+        const changed = before !== (panelWidth + ':' + maxScroll);
+        if (isDesktop()) {
+          if (changed) currentX = targetX = clampTarget(panelStops[activeIndex] || 0);
+          else { currentX = clampTarget(currentX); targetX = clampTarget(targetX); }
+          track.style.transform = 'translate3d(' + (-currentX) + 'px, 0, 0)';
+        } else {
+          currentX = targetX = 0;
+          track.style.transform = '';
+          updateActiveFromScroll();
+        }
+        updateProgress();
+      });
+    }
     window.addEventListener('scroll', () => { if (!isDesktop()) updateActiveFromScroll(); }, { passive: true });
-    window.addEventListener('resize', () => {
-      if (isDesktop()) {
-        targetX = clampTarget(indexOf(current) * window.innerWidth);
-        currentX = targetX;
-        track.style.transform = 'translate3d(' + (-currentX) + 'px, 0, 0)';
-      } else {
-        currentX = targetX = 0;
-        track.style.transform = '';
-        updateActiveFromScroll();
-      }
-      updateProgress();
-    });
+    window.addEventListener('resize', recalc);
+    window.addEventListener('orientationchange', recalc);
+    window.addEventListener('load', recalc);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', recalc);
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(recalc);
+      ro.observe(viewport);
+      ro.observe(track);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(recalc);
 
-    /* ---- requestAnimationFrame lerp loop ---- */
+    /* ---- Scrapbook chapter motion (transform + opacity only) ---- */
+    $$('#smooth-h-track .about-portrait, #smooth-h-track .flip-cards, #smooth-h-track .project-card')
+      .forEach((el) => el.classList.add('chapter-scale'));
+    ['#about .about-editorial__name', '#learning .lab__head', '#projects .projects__head', '#connect .connect__heading']
+      .forEach((selector) => {
+        const el = $(selector);
+        if (el) { el.classList.remove('reveal', 'is-visible'); el.classList.add('chapter-lift'); }
+      });
+
+    /* ---- Single unified requestAnimationFrame lerp loop ---- */
     function raf() {
       if (isDesktop()) {
         currentX += (targetX - currentX) * ease;
-        if (Math.abs(targetX - currentX) < 0.05) currentX = targetX;
+        if (Math.abs(targetX - currentX) < 1.2) currentX = targetX;
+        currentX = clampTarget(currentX); // never pull past either edge
         track.style.transform = 'translate3d(' + (-currentX) + 'px, 0, 0)';
-        const index = Math.min(sections.length - 1, Math.max(0, Math.round(currentX / window.innerWidth)));
+
+        const index = nearestStop(currentX);
         if (sections[index] && sections[index] !== current) setActive(sections[index], false);
+
+        // Restrained parallax drift on the welcome stickers and dappled light.
+        const drift = !prefersReducedMotion && currentX < panelWidth ? -currentX * 0.055 : 0;
+        if (props) props.style.transform = drift ? 'translate3d(' + drift.toFixed(1) + 'px, 0, 0)' : '';
+        if (sunlight) sunlight.style.transform = drift ? 'translate3d(' + (drift * 0.35).toFixed(1) + 'px, 0, 0)' : '';
+
+        // Subtle 3D tilt/depth driven by each card's distance from viewport center.
+        if (!prefersReducedMotion && tiltCards.length) {
+          const centerX = panelWidth / 2;
+          const offsets = tiltCards.map(({ el }) => {
+            const rect = el.getBoundingClientRect();
+            return (rect.left + rect.width / 2 - centerX) / (panelWidth || window.innerWidth);
+          });
+          tiltCards.forEach(({ el, isFan }, index) => {
+            const d = Math.max(-1, Math.min(1, offsets[index]));
+            const y = (Math.abs(d) * 14).toFixed(1);
+            const z = (-Math.abs(d) * 28).toFixed(1);
+            const deg = (d * -6).toFixed(2);
+            if (isFan) {
+              // Individual transform properties preserve the existing 3D Card Fan transform.
+              el.style.translate = '0 ' + y + 'px ' + z + 'px';
+              el.style.rotate = 'y ' + deg + 'deg';
+            } else {
+              el.style.transform = 'translate3d(0, ' + y + 'px, ' + z + 'px) rotateY(' + deg + 'deg)';
+            }
+          });
+        }
       } else {
         track.style.transform = '';
+        if (props) props.style.transform = '';
+        if (sunlight) sunlight.style.transform = '';
+        tiltCards.forEach(({ el, isFan }) => {
+          if (isFan) { el.style.translate = ''; el.style.rotate = ''; }
+          else el.style.transform = '';
+        });
       }
       updateProgress();
       window.requestAnimationFrame(raf);
     }
     raf();
+
+    // Circular blush page-turn stickers glide to the next chapter.
+    $$('.page-turn').forEach((button) => {
+      button.addEventListener('click', () => goToChapter(Number(button.dataset.next) || 0));
+    });
 
     // Every in-page link (nav, footer, CTA, next-page sticker, skip link) glides to its chapter.
     $$('a[href^="#"]').forEach((link) => {
@@ -353,8 +491,12 @@
     const initialId = window.location.hash.replace('#', '');
     const initial = (initialId && byId(initialId)) || byId('home') || sections[0];
     if (!window.location.hash) window.history.replaceState(null, '', '#' + initial.dataset.view);
+    measure();
     setActive(initial, false);
-    if (initialId) window.requestAnimationFrame(() => scrollToView(initial, false));
+    if (initialId) {
+      currentX = targetX = stopFor(initial);
+      track.style.transform = isDesktop() ? 'translate3d(' + (-currentX) + 'px, 0, 0)' : '';
+    }
     updateProgress();
   }
 
@@ -365,7 +507,7 @@
     // Add the reveal class to key content blocks from JS.
     // This way, if JavaScript is disabled, content remains fully visible.
     const revealTargets = $$(
-      '.about-portrait, .about-editorial .eyebrow, .about-editorial__name, ' +
+      '.about-portrait, .about-editorial .eyebrow, ' +
       '.about-editorial__intro, .about-scraps, .about-beyond, ' +
       '.lab-intro, .lab-block__head, .foundation-item, .explore-row, .approach, .lab-closing, ' +
       '.section__header--split, .interest, .toolkit__group, .project, .exploring__item, .contact__layout, .lab__note, .beyond__note'
